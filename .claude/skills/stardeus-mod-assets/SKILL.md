@@ -22,6 +22,9 @@ objects.devices.mylamp.desc,"A lamp that glows, flickers and hums.",,
   `{0}`, `{1}` in a text are filled from the def's `TranslationVars`.
 - Formatting: the game's texts use rich text tags such as `<b>`; search the game's
   `English.csv` for an example before using a tag.
+- A def's icon: `<sprite="DefIcons" name="Objects/Devices/MyLamp">` shows the icon of the def
+  with that id, in any text, a mod's own defs included. Links to defs that the game builds in
+  C# (`Texts.LinkToCodex`, `def.CodexLink`) already start with it.
 - English is the fallback. A key the current language lacks shows the English text; a key no
   file has shows the raw key in the game.
 - A mod can replace the game's own texts: put the game's key in the mod's file for that
