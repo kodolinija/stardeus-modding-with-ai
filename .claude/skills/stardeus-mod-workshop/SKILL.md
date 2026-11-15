@@ -10,9 +10,10 @@ Uploading is done by the user in the game. Never upload for them; walk them thro
 ## Before the first upload
 
 1. `tools/stardeus validate <ModId>`: no errors, and the upload notes at the end are clean.
-2. `ModInfo.json`: a real `Name` and `Description` (`DescriptionSteam` for a description with
-   Steam formatting such as `[b]`, `[i]`, `[url=...]...[/url]`, `[list][*]...[/list]`), a
-   `ModVersion`, and `"SteamWorkshop": true` (it shows the upload button).
+2. `ModInfo.json`: a real `Name` and `Description`, a `ModVersion`, and
+   `"SteamWorkshop": true` (it shows the upload button). Steam formatting such as `[h2]`, `[b]`,
+   `[i]`, `[url=...]...[/url]`, `[list][*]...[/list]` works in `Description`: the Workshop page
+   and the game's mod panel both show it. `DescriptionSteam` only for a different Workshop text.
 3. `ModCover.jpg`: the user's own 800x450 JPEG, under 1 MB (Steam refuses bigger previews).
 4. The mod folder holds only what players need. No `SteamWorkshopItemId` copied from another
    mod (the official template ships one: delete it), no `Stardeus_Mod_Template.dll`.

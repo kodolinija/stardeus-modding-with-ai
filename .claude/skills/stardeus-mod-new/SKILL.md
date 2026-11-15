@@ -44,8 +44,8 @@ The game reads it with `//` comments allowed. Fields (checked by `ModInfo.schema
 | Field | Meaning |
 |---|---|
 | `Id` | Unique id. Workshop copies get `_<WorkshopItemId>` appended in the game, but `Dependencies` may use the plain Id |
-| `Name`, `Description` | Shown in the mod list and on the Workshop page. Both are required for the upload |
-| `DescriptionSteam` | Workshop description with Steam formatting (`[b]`, `[url=...]`); `Description` is used when empty |
+| `Name`, `Description` | Shown in the mod list and on the Workshop page. Both are required for the upload. The game's mod panel shows common Steam formatting in `Description` (`[h1]`-`[h3]`, `[b]`, `[i]`, `[u]`, `[strike]`, `[list]`/`[olist]` with `[*]`, `[url=https://...]`, `[quote]`, `[spoiler]`, `[noparse]`, `[code]`, `[table]`) and leaves out images |
+| `DescriptionSteam` | Workshop description with Steam formatting (`[b]`, `[url=...]`); `Description` is used when empty. The game never shows it |
 | `DoNotUpdateSteamDescription` | `true` keeps the Workshop description untouched on later uploads |
 | `SteamWorkshop` | `true` shows "Upload to Steam Workshop" in the mod's menu |
 | `ModVersion` | Like `1.2.0`, no `*`. Raise it with every upload: the game turns off mod versions it knows to be broken until the version changes |
