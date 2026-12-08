@@ -25,6 +25,8 @@ objects.devices.mylamp.desc,"A lamp that glows, flickers and hums.",,
 - A def's icon: `<sprite="DefIcons" name="Objects/Devices/MyLamp">` shows the icon of the def
   with that id, in any text, a mod's own defs included. Links to defs that the game builds in
   C# (`Texts.LinkToCodex`, `def.CodexLink`) already start with it.
+- Any game icon: `<sprite="Icons" name="Icons/Color/Skull">` shows the sprite at that path
+  under `Graphics/Icons/`, a mod's own icons and replacements included.
 - English is the fallback. A key the current language lacks shows the English text; a key no
   file has shows the raw key in the game.
 - A mod can replace the game's own texts: put the game's key in the mod's file for that
