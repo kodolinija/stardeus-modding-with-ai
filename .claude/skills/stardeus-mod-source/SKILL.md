@@ -30,6 +30,7 @@ Everything below lives in the snapshot `local/game/<build>/Core/` (the `snapshot
 | `Mods/` | How mods load: `ModLoader.cs`, `ModDiscovery.cs`, `JSONPatcher.cs` |
 | `Game.Constants/Generated/` | Indexes generated from Core: `ComponentId`, `PropertyId` (every property key, with the defs that use it), `DefIds`, `MatId`, `IconId`, `GraphicsId`, `TunableKey`, `Tunables`, `CurveId`, `QuestId`, `T` (translation keys), `UIPrefabId` |
 | `Console/` | In-game console commands (`ConsoleCommand*.cs`) |
+| `Galaxy/` | The galaxy (its own assembly, `GameGalaxy.dll`): the layout and its generation, the starmap, flight and routes, knowledge, weather, traffic and arrivals. The game reaches it only through hooks it registers itself with (`GenSpace.Topology`, `SpaceKnowledge.Hook`, `NPCTraffic.Hook`, `SpaceWeather.Hook`, `ShipSys.Flight`, `ShipNavSys.Travel`); biomes, hazards, star classes and terrain are JSON under `Config/Space/` |
 | `Constants/Consts.cs` | `ModDirLoadOrder` (version folders) and other constants |
 
 ## Recipes
