@@ -42,6 +42,9 @@ objects.devices.mylamp.desc,"A lamp that glows, flickers and hums.",,
 - Size: 256 pixels per tile. Look at the game's sprite of a similar thing and match it:
   a 2x1 device is 512x256; `"HasHeight": true` in `TileGraphics` adds one tile row on top
   (512x512); items are 256x256; icons 128x128.
+- A device's task tag sits on top of its footprint, or 0.6 tile higher with `HasHeight`. If
+  your art is shorter or taller than that, set `"TagLift"` (a float) in `TileGraphics`: how many
+  tiles above the footprint's top edge the tag sits, measured to where the art ends.
 - Rotatable objects need four sprites: `<id>_D` (facing down), `<id>_U`, `<id>_L`, `<id>_R`. Left
   and right turn the footprint: a 2x1 device with height is 512x512 down and up, 256x768 left
   and right. `AliasLR` / `AliasUD` (TileGraphics properties) reuse the right sprite for left
