@@ -65,7 +65,7 @@ the file sets `"Id"`.
 | `Layer`, `TranslationVars`, `NameKey`, `DescKey`, `UseParentTexts`, `BuildGroup`, `ParentId` | Always the child's own value, even when the child does not set them |
 | `ToolPath`, `PreviewIcon`, `Seasonal` | The child's when set, else the parent's |
 | `Researchable` | `Prerequisites`, `UnlockEffects` and `DatoidCosts` from the child when set; `UnlockValue` and `Storage` the larger; `IsTreeNode` either. Other Researchable fields are dropped |
-| `Spawnable` | The child's whole block when it sets `Chance`, `ChanceLocked`, `TierDiff`, `Category` or `SkipOwned`, else the parent's |
+| `Spawnable` | The child's whole block when it has one, else the parent's. A block with a `Chance` and `ChanceLocked` of 0 means the def never spawns |
 | `Tier` | The larger. `ResearchValue`: the child's when above 0. `WealthValueMul`: the child's unless 1 |
 | `IsAbstract` | Only when both are abstract |
 | `IsImportant`, `IsUnfinished`, `IgnoreMarket`, `SkipToolListing` | True when either is |

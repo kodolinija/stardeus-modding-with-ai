@@ -37,6 +37,12 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(props[2], {"Key": "Height", "Int": 1})
         self.assertEqual(result["Components"][1]["Component"], "Battery")
 
+    def test_spawnable_zero_block_means_never(self):
+        parent = dict(PARENT, Spawnable={"Chance": 1.0, "ChanceLocked": 0.5, "TierDiff": -1})
+        never = merge(parent, {"Spawnable": {"Chance": 0.0, "ChanceLocked": 0.0}}, "Obj/X")
+        self.assertEqual(never["Spawnable"], {"Chance": 0.0, "ChanceLocked": 0.0})
+        self.assertEqual(merge(parent, {}, "Obj/Y")["Spawnable"], parent["Spawnable"])
+
     def test_index_chain(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
