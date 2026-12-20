@@ -50,6 +50,10 @@ the file sets `"Id"`.
   the tutorial reaches them, and a mod item in a stock tab waits with it (the build menu
   search still finds it). A tab of the mod's own is always shown. Test with hints off, or
   load a save past the tutorial.
+- How good or bad a thing looks to the people around it: the `Aesthetics` component with the
+  property `Aesthetics` as a `Float` (an `Int` reads as 0). Decor has 8 to 40, furniture 0 to 8,
+  small devices -1 to -2, crafting devices -4 to -6, big machines -8 to -12, floors 0 to 3.
+  Without it a thing is neutral. The game shows it as a word in the build menu.
 - Ids are global. A mod def whose id already exists is refused (the game says to use JSON
   patching), so new defs need new ids. Putting the mod's name in the file name avoids clashes
   with other mods.
