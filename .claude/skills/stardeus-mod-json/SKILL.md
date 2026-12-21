@@ -127,6 +127,46 @@ C#. Core's own are `Config/Story/Events/Choice/*.json` and, for an expedition te
 - Try it with `story trigger Choice/<Name>`. An expedition story starts at the place a team explores.
 - A mod can add needs and effects of its own in C#: a subclass of `StoryChoiceNeed` or
   `StoryChoiceEffect` with a `[SelfInit]` that registers it.
+- A robot can join (`RobotJoins`: `What` is its species, `Job` what it is good at, `Amount` how good).
+  It is `{0}` in the texts, so that event has neither `People` nor a `Subject`.
+
+### Landmarks: places with a story
+
+A landmark is a place in the galaxy with a name, a picture and a story of its own that an expedition
+team meets there. It takes two JSON files, a sprite and texts. Core's own are in
+`Config/Space/Landmarks/` and `Config/Story/Events/Landmark/`.
+
+- `Config/Space/Landmarks/<Id>.json` is the place. `Biome` says in which kind of region it lies (an id
+  from `Config/Space/Biomes`), `Sprite` is its picture, `Story` the id of its event. The texts are its
+  name, what we see when we arrive, what is left when the story is over, and what a trader, a signal and
+  the log of a wreck say about it. In those three, `{0}` is the landmark, `{1}` who tells us, `{2}` the
+  region. `LandmarkDef.cs` in the snapshot explains each field.
+- The story is an event as described above, with `EventId` `ExpeditionChoice` and the flags `OnDemand`,
+  `Expedition` and `NeverTimeout`. Give it no `When` and no `Subject`: the team flew there for it, so it
+  must always be able to start.
+- **Every way through the story ends with the effect `LandmarkDone`**, in the same outcome as the reward,
+  or the player can come back and collect it again. The one exception is an answer that leaves
+  everything as it is. Make that one the `NoAnswer`, so running out of time costs nothing.
+- When the reward comes days later, on the ship, `LandmarkDone` still belongs in the outcome after which
+  the team flies home. That later step can have `"Speaker": "Landmark"` if the place itself calls.
+- The effects `Research` (`What` is a research id) and `Charts` (every system of the province) suit a
+  landmark well.
+- Each landmark takes over one asteroid zone the player hasn't seen, in new and in running games. A
+  galaxy has about 125 of them and some kinds of regions only two, so a mod should add a few landmarks,
+  not dozens.
+- The ids of the landmark, its story and its steps are saved. Don't rename them after publishing.
+- Try it in the console: `landmark list` shows where they are, and `landmark lead <Id>` tells the player
+  about one and pins it on the starmap.
+
+### Research that a story gives
+
+`"IsSecret": true` in a def's `Researchable` hides a research and everything it unlocks until a story
+gives it with the effect `Research`. Until then it isn't in the tree, the codex, the market or the
+planter, and it doesn't count towards its tier.
+
+A material of the group `Food` counts as a meal, with a quality and a chance of food poisoning from its
+cook. `"EatenAsIs": true` in its `Config/Materials` file makes it a fruit instead: eaten like a meal, with
+neither.
 
 ## Checking
 

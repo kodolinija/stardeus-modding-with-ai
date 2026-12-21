@@ -297,6 +297,12 @@
     },
     {
       "fileMatch": [
+        "**/Config/Space/Landmarks/**/*.json"
+      ],
+      "schema": "LandmarkDef.schema.json"
+    },
+    {
+      "fileMatch": [
         "**/Config/Space/Deposits/**/*.json"
       ],
       "schema": "DepositConfig.schema.json"
