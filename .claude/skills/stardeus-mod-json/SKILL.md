@@ -129,6 +129,7 @@ C#. Core's own are `Config/Story/Events/Choice/*.json` and, for an expedition te
   `StoryChoiceEffect` with a `[SelfInit]` that registers it.
 - A robot can join (`RobotJoins`: `What` is its species, `Job` what it is good at, `Amount` how good).
   It is `{0}` in the texts, so that event has neither `People` nor a `Subject`.
+- `People` can have a `Job` (a job id): everybody made for the story can do it, and did it before.
 
 ### Landmarks: places with a story
 
