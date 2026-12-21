@@ -51,7 +51,8 @@ the file sets `"Id"`.
   search still finds it). A tab of the mod's own is always shown. Test with hints off, or
   load a save past the tutorial.
 - How good or bad a thing looks to the people around it: the `Aesthetics` component with the
-  property `Aesthetics` as a `Float` (an `Int` reads as 0). Decor has 8 to 40, furniture 0 to 8,
+  property `Aesthetics` as a `Float` (an `Int` reads as 0). Decor has 6 to 40 on one tile (a
+  multi-tile centerpiece up to 60 for the whole object, which is spread over its tiles), furniture 0 to 8,
   small devices -1 to -2, crafting devices -4 to -6, big machines -8 to -12, floors 0 to 2 (lit
   like unlit).
   Without it a thing is neutral. The game shows it as a word in the build menu.
