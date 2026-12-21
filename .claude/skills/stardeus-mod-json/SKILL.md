@@ -99,6 +99,35 @@ folders the game reads.
 - Story events, quests and traits have their own folders and schemas. Mirror a Core file of
   the same kind, then test it in the game (stardeus-mod-test skill has the console commands).
 
+### Story events that ask for a decision
+
+A story event with a `Choice` block tells a whole story and asks the player what to do, without any
+C#. Core's own are `Config/Story/Events/Choice/*.json` and, for an expedition team,
+`Config/Story/Events/Expedition/SalvageDispute.json` and its siblings. Start from the closest one.
+
+- `EventId` is `Choice`, or `ExpeditionChoice` together with the flags `OnDemand` and `Expedition`.
+  Both need the flag `NeverTimeout`. `MinRepeatDelayDays` keeps the same story from coming back soon.
+- `Steps` are what happens one after another. A step with `Options` asks (`TextKey`, `AnswerHours`,
+  and `NoAnswer`, the option that counts when the player doesn't answer; it can't have a price). A step
+  without them just happens.
+- An option has a `LabelKey`, a `HintKey`, `Needs` (the price or a condition) and `Outcomes`. The first
+  outcome whose `When` is met happens, otherwise one without a `When` is rolled by `Weight`. An outcome
+  has a `TextKey`, `Effects`, and maybe the `Next` step and when it comes (`AfterHours`: from, to).
+- Who is in it: `Faction` and `Rival`, `People` (strangers who may come aboard), `Subject` (one of the
+  player's own), and a `Sum` of money that grows with the colony.
+- All texts get the same placeholders: `{0}` the people or the subject, `{1}` the faction, `{2}` the
+  rival, `{3}` the sum, `{4}` the colonist whose skill was used, `{5}` a job.
+- What the names mean and which exist: `StoryChoiceDef.cs` in the snapshot's
+  `ReferenceSourceCode/Systems/Story/Choices/`, with one class per need in `Needs/` and per effect in
+  `Effects/`. Kinds of factions, subjects and targets are in `StoryChoiceFactions.cs`,
+  `StoryChoiceSubjects.cs` and `StoryChoiceTargets.cs`.
+- The game checks every such file when it starts: an unknown name, a missing text or a step nobody
+  leads to is an error in the log, and that event never happens.
+- Step and option ids are saved with a running story. Renaming one ends it in saves where it runs.
+- Try it with `story trigger Choice/<Name>`. An expedition story starts at the place a team explores.
+- A mod can add needs and effects of its own in C#: a subclass of `StoryChoiceNeed` or
+  `StoryChoiceEffect` with a `[SelfInit]` that registers it.
+
 ## Checking
 
 `tools/stardeus validate <ModId>` reads every JSON file like the game does (`//` and `/* */`
