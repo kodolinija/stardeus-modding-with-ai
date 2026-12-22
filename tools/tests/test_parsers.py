@@ -87,6 +87,9 @@ class VersionTests(unittest.TestCase):
         self.assertTrue(version_newer("1.0.1", "1.0.1-rc2"))
         self.assertFalse(version_newer("1.0.1-rc1", "1.0.1-rc2"))
         self.assertFalse(version_newer("not a version", "1.0.0"))
+        self.assertTrue(version_newer("1.0.2-alpha", "1.0.1-alpha"))
+        self.assertFalse(version_newer("1.0.1-alpha", "1.0.1-alpha"))
+        self.assertTrue(version_newer("1.0.1", "1.0.1-alpha"))
 
 
 if __name__ == "__main__":

@@ -177,6 +177,9 @@ def _version_key(v: str):
     if "-rc" in v:
         v, _, rc_s = v.partition("-rc")
         rc = int(rc_s) if rc_s.isdigit() else 0
+    elif "-" in v:
+        # any other label (1.0.2-alpha) sorts before the release too
+        v, rc = v.partition("-")[0], 0
     parts = v.split(".")
     if not all(p.isdigit() for p in parts):
         return None
@@ -184,7 +187,7 @@ def _version_key(v: str):
 
 
 def version_newer(v1: str, v2: str) -> bool:
-    """The game's VersionInfo.IsVersionNewerWithRC: is v1 above v2 (a release sorts after its rcs)."""
+    """The game's VersionInfo.IsVersionNewerWithRC: is v1 above v2 (a release sorts after its rcs, alphas and betas)."""
     a, b = _version_key(v1), _version_key(v2)
     if a is None or b is None:
         return False
