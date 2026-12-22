@@ -83,6 +83,11 @@ from other components arrive in `Receive(IComponent sender, int message)` (`MsgI
 constants). The template's `Code/ExampleModComp.cs` (official mod template) shows
 electricity and AI goals.
 
+From 1.0 on, `GetOrCreateData()` is empty at the start of every save: set each key every time, a
+key you leave out is gone after the next load. If `OnSave` throws, the game keeps what the
+component saved or loaded last and tells the player that something could not be saved. Keys that a
+patch adds to the game's own components are gone after the first save without your mod.
+
 ## A system, a tab
 
 - Systems: `GameSystem` subclasses registered with `GameSystems.Register(id, () => new MySys())`
@@ -93,6 +98,8 @@ electricity and AI goals.
   `Systems/UIUX/Helpers/UISpawnExamples.cs` in the reference source.
 - The game state is `S` inside components and systems (`A.S` elsewhere): `S.Sys.<System>`,
   `S.Sig.<Signal>.AddListener(...)`, `S.Query.<Query>.Ask()`, `S.Clock`.
+- A signal marked `[Obsolete("Never sent")]` in `GameSig.cs` stays only so that older mods load. The
+  game never sends it, so a listener on it does nothing.
 
 ## Harmony
 

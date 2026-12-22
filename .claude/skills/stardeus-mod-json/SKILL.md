@@ -56,6 +56,9 @@ the file sets `"Id"`.
   small devices -1 to -2, crafting devices -4 to -6, big machines -8 to -12, floors 0 to 2 (lit
   like unlit).
   Without it a thing is neutral. The game shows it as a word in the build menu.
+- `Prerequisites` of a `Researchable` must never require each other in a circle, also not through
+  other research or another mod's patch. The game cuts one link of the circle and tells the player
+  which mod it came from.
 - Ids are global. A mod def whose id already exists is refused (the game says to use JSON
   patching), so new defs need new ids. Putting the mod's name in the file name avoids clashes
   with other mods.
@@ -92,6 +95,7 @@ folders the game reads.
 - Tunables (`Config/Tunable/`): global numbers in `Ints`, `Floats` and similar lists of
   `{ "Key": ..., "Int": ... }`. A mod's tunable file may have any name and only the keys it
   changes; its values replace the game's by key.
+  The size of the galaxy is not among them from 1.0 on (`UniverseWidth`, `UniverseRegionWidth`).
 - Materials: a material needs a config in `Config/Materials/<folder>/<Id>.json`, an item def
   in `Definitions/Obj/Materials/<Id>.json` whose `UnstoredMat` component has `Type` = the
   material Id, and usually recipes in `Config/Craftable/<Type>/` (`ProductDefId` names what
