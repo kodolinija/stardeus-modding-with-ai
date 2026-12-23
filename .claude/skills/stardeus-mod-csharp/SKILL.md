@@ -88,6 +88,11 @@ key you leave out is gone after the next load. If `OnSave` throws, the game keep
 component saved or loaded last and tells the player that something could not be saved. Keys that a
 patch adds to the game's own components are gone after the first save without your mod.
 
+From 1.0 on, a click on Unlock only pays for a research (`S.Research.TryCommit(prog)`). It is
+`prog.IsInProgress` until the computers have processed its datoids, and `prog.IsUnlocked` only after
+that. `S.Sig.ResearchChanged` is sent for both, so ask which of them it was. To give a research at once,
+call `S.Research.UnlockAndUnbookmark(prog)`: it returns the datoids if the player had already paid.
+
 ## A system, a tab
 
 - Systems: `GameSystem` subclasses registered with `GameSystems.Register(id, () => new MySys())`

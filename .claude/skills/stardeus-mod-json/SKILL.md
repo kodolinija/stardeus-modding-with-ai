@@ -163,6 +163,13 @@ team meets there. It takes two JSON files, a sprite and texts. Core's own are in
 - Try it in the console: `landmark list` shows where they are, and `landmark lead <Id>` tells the player
   about one and pins it on the starmap.
 
+### How long a research takes
+
+From 1.0 on, paying for a research doesn't unlock it yet: the ship's computers process its datoids
+first. Each datoid takes the `ProcessingMinutes` of its type (`Config/Materials/Datoids`), in minutes of
+the game with one Ship Computer and nothing else in progress. So `DatoidCosts` set the time too, and
+more CPU makes it shorter. A datoid type of your own takes 20 minutes if its file doesn't say.
+
 ### Research that a story gives
 
 `"IsSecret": true` in a def's `Researchable` hides a research and everything it unlocks until a story
