@@ -58,7 +58,7 @@ of your conversation, like any other project you use it on.
 ## Updating
 
 Run `git pull` from time to time: the skills and tools follow the game's updates. They were
-last checked against Stardeus v0.15.0-rc329. When your game is newer and something differs,
+last checked against Stardeus v0.15.28 and v1.0.0-rc14. When your game is newer and something differs,
 the assistant trusts the game's own files.
 
 ## More about modding Stardeus
