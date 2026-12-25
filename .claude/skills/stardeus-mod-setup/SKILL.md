@@ -9,9 +9,11 @@ The workspace needs to know where the game is. `tools/stardeus setup` finds it a
 
 - `local/paths.json`: the install, the user folder, the game version, the snapshot id
 - `local/game/<version>_<build>/`: a read-only copy of the game's text files (defs, configs,
-  translations, schemas, ReferenceSourceCode) and a list of sprite ids. Agents read the game
-  from here, and after a game update two snapshots show what changed
-- `local/stardeus.props`: the path to the game's DLLs, for C# mods
+  translations, schemas, ReferenceSourceCode), its DLLs and a list of sprite ids. Agents read the
+  game from here, and after a game update two snapshots show what changed. The newest snapshot of
+  every game version (0.15, 1.0) stays, about 100 MB each, so mods can be checked and built for a
+  version that is not installed (stardeus-mod-versions skill)
+- `local/stardeus.props`: the path to the game's DLLs and the `#if` symbols, for C# mods
 
 ## Steps
 

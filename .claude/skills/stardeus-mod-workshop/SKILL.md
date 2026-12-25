@@ -39,7 +39,9 @@ builds and opens that folder without uploading.
 
 Each upload sets the title (`Name`), the description, the preview (`ModCover.jpg`), the
 files, the tags (`Mod`, the game version like `v0.15`, and `Cheat` for cheat mods), and makes
-the item **public**, even if it was hidden on Steam before.
+the item **public**, even if it was hidden on Steam before. The version tag is the version of the
+game that uploads, and it replaces the one from the last upload, also when the mod supports more
+versions: upload from the newest one, and name the others in the description.
 
 ## After the first upload
 
@@ -64,7 +66,8 @@ description and the change notes on the Workshop page.
 - In the game, Workshop mods get `_<item id>` appended to their Id; `Dependencies` may still
   use the plain Id. Players need every dependency installed; say so in the description.
 - Steam's experimental branch of the game can be a few versions ahead of the default branch,
-  so subscribers may run either. The stardeus-mod-update skill covers supporting both.
+  so subscribers may run either. One upload can serve several game versions such as 0.15 and 1.0
+  (stardeus-mod-versions skill).
 - Outside Steam (GOG, sharing a test build): zip the mod folder; players unzip it into their
   user Mods folder (Main Menu > Mods > Create Mods > Open User Mods Directory).
 - Workshop browse page: https://steamcommunity.com/workshop/browse/?appid=1380910&requiredtags[]=Mod

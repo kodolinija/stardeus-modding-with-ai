@@ -4,6 +4,7 @@
       "Bash(tools/stardeus status:*)",
       "Bash(tools/stardeus setup:*)",
       "Bash(tools/stardeus validate:*)",
+      "Bash(tools/stardeus versions:*)",
       "Bash(tools/stardeus def:*)",
       "Bash(tools/stardeus find:*)",
       "Bash(tools/stardeus log:*)",

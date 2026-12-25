@@ -35,6 +35,7 @@ that, ask for a mod:
 - "My mod doesn't show up in the game. Why?"
 - "How do I upload my mod to the Steam Workshop?"
 - "The game updated. Is my mod still fine?"
+- "Make my mod work on both v0.15 and v1.0."
 - "Where are my saves and Player.log?"
 
 New mods start disabled: enable them in the game under Main Menu > Mods > Installed Mods, and
@@ -45,9 +46,9 @@ restart the game after every change.
 | | |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | Instructions for the assistant |
-| `.claude/skills/` | Know-how per task: setup, starting a mod, finding things in the game's code and data, JSON, patches, C#, decompiling, texts and sprites, testing, the Workshop, game updates |
+| `.claude/skills/` | Know-how per task: setup, starting a mod, finding things in the game's code and data, JSON, patches, C#, decompiling, texts and sprites, testing, the Workshop, game updates, supporting several game versions |
 | `.claude/rules/` | Short rules for mod files |
-| `tools/stardeus` | Commands the assistant runs, and you can too (`tools\stardeus.cmd` in cmd or PowerShell): `setup`, `status`, `new`, `link`, `validate`, `def`, `find`, `log`, `patched`, `diff`, `decompile`, `build`. See `tools/stardeus --help` |
+| `tools/stardeus` | Commands the assistant runs, and you can too (`tools\stardeus.cmd` in cmd or PowerShell): `setup`, `status`, `new`, `link`, `validate`, `versions`, `def`, `find`, `log`, `patched`, `diff`, `decompile`, `build`. See `tools/stardeus --help` |
 | `mods/` | Your mods. Each one is linked into the game's Mods folder, so the game loads them straight from here. They are not part of this repository: updating the workspace never touches them |
 | `local/` | Created by the tools on your computer: where the game is, a searchable copy of the game's text files, decompiled code. Never shared |
 

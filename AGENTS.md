@@ -19,7 +19,7 @@ name the files you touch, and pick the simplest approach that does the job (JSON
 | The game's files, read only | `local/game/<build>/Core/` (`snapshot_id` in `local/paths.json`): Definitions, Config, Translations, ReferenceSourceCode (the game's C# for reading) |
 | The game's schemas | `local/game/<build>/Core/Config/Schemas/` (older game versions ship fewer) |
 | Sprite ids of the game | `local/game/<build>/graphics.txt` |
-| Simulated patch results | `local/patched/<mod>/`, written by `tools/stardeus validate` |
+| Simulated patch results | `local/patched/<mod>/`, written by `tools/stardeus validate` (`<mod>@1.0/` with `--game 1.0`) |
 | The game install | `game_dir` in `local/paths.json`. Never change anything in it |
 | Player data | `user_dir`: `Mods/`, `Saves/`, `Player.log`, `Patched/` (what the game's patcher produced) |
 
@@ -41,8 +41,10 @@ example `local/game/<build>/Core/ReferenceSourceCode`. All commands: `tools/star
   so game updates to it never reach the player.
 - Add new things as new files that follow the Core folder layout. Use C# only for behavior that
   JSON cannot express.
-- Mods can keep content per game version in `0.15/`, `0.14/`... subfolders; see the
-  stardeus-mod-update skill.
+- One mod can serve several game versions: content in `1.0/`, `0.15/`... subfolders is read
+  instead of the root's, by the games that know that version. Commands work for the installed game
+  unless you pass `--game 0.15`, `--game 1.0` or `--game all`. See the stardeus-mod-versions skill
+  before you make a mod compatible with a version, or with several.
 
 ## Rules
 
@@ -76,7 +78,8 @@ other tools: open the file.
 | Translations, sprites, sounds, the cover image | `.claude/skills/stardeus-mod-assets/SKILL.md` |
 | Testing in the game, Player.log, "my mod does not work" | `.claude/skills/stardeus-mod-test/SKILL.md` |
 | Uploading or updating on the Steam Workshop | `.claude/skills/stardeus-mod-workshop/SKILL.md` |
-| A game update broke a mod, supporting several game versions | `.claude/skills/stardeus-mod-update/SKILL.md` |
+| A game update broke a mod | `.claude/skills/stardeus-mod-update/SKILL.md` |
+| Making a mod work on 0.15, on 1.0 or on both, version folders | `.claude/skills/stardeus-mod-versions/SKILL.md` |
 
 Rules for specific files (Claude Code applies them on its own): `.claude/rules/mod-json.md`
 (any mod JSON), `.claude/rules/mod-patches.md` (Patches), `.claude/rules/mod-csharp.md` (C#),

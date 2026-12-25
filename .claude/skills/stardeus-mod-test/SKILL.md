@@ -34,6 +34,7 @@ rebuilds its graphics cache, which happens after sprites change.
 | A mod listed as disabled by the developer | The game knows this mod version is broken: its Id and version are in `DisabledMods.json` in the game's StreamingAssets folder, with the reason when there is one. A fixed upload needs a higher `ModVersion`; `tools/stardeus validate` reports it before you upload |
 | Raw keys like `objects.devices.mylamp` in the UI | Missing translation (stardeus-mod-assets skill) |
 | Missing sprites | The sprite id does not match a file in the mod's or the game's Graphics |
+| Works on one game version and not on the other | Another version folder is read there, or the mod is not enabled on that version (enabled mods are remembered per version): `tools/stardeus versions <ModId>` and the stardeus-mod-versions skill |
 | Nothing happens | The mod is disabled, not linked, the patch target or path is wrong, or a property key is one no code reads (`validate` warns) |
 
 Any error popup about the mod also blocks its Workshop upload until a restart without errors.

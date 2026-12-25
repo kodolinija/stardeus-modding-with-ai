@@ -23,6 +23,8 @@ the method you call, and a place where the game itself calls it.
 - Target: .NET Framework 4.8.1 profile, C# 9. All game DLLs are referenced, including
   `0Harmony.dll`; none are copied into the mod.
 - The game only loads code at startup: build, then restart the game.
+- Another game version, or several: `tools/stardeus build <Id> --game all` and
+  `#if STARDEUS_1_0_OR_NEWER` (stardeus-mod-versions skill).
 - Naming: never `Stardeus_Mod_Template` (the game refuses that DLL). An assembly name that
   starts with `System`, `Unity`, `Microsoft.`, `Mono.`, `Newtonsoft`, `MessagePack`, `0Harmony`,
   `KLUnityUtils` (and a few more, see `validate`) loads, but the game skips its `[SelfInit]`

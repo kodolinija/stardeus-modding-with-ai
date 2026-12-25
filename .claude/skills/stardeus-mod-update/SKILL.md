@@ -1,6 +1,6 @@
 ---
 name: stardeus-mod-update
-description: Keep a Stardeus mod working when the game updates - refresh the workspace snapshot, see what changed in the game files the mod touches (tools/stardeus diff), revalidate patches and defs, rebuild C# against the new DLLs and check Harmony targets, and support several game versions at once with version folders (CommonPre, 0.15, 0.14, CommonPost). Use when the game updated, a mod broke after an update, or players on different game versions need the mod.
+description: Keep a Stardeus mod working when the game updates - refresh the workspace snapshot, see what changed in the game files the mod touches (tools/stardeus diff), revalidate patches and defs, rebuild C# against the new DLLs and check Harmony targets. Use when the game updated or a mod broke after an update. To support several game versions at once, use stardeus-mod-versions.
 ---
 
 # After a game update
@@ -13,7 +13,8 @@ description: Keep a Stardeus mod working when the game updates - refresh the wor
    changed files under Core. Narrow it with `--path "Definitions/Objects/Devices/*"` or
    `--path "ReferenceSourceCode/Components/*"`, and show one file's changes with
    `--file Definitions/Objects/Devices/Battery.json`. Older snapshots: name them,
-   `tools/stardeus diff <old> <new>` (prefixes of the folder names in `local/game/` work).
+   `tools/stardeus diff <old> <new>` (a game version such as `0.15`, or the start of a folder name
+   in `local/game/`).
 3. Look first at what the mod depends on: its patch targets, the parents of its defs, the
    components and property keys it uses, the configs it replaces, and for C# the classes and
    methods it calls or patches.
@@ -30,21 +31,6 @@ description: Keep a Stardeus mod working when the game updates - refresh the wor
 
 ## Supporting several game versions
 
-A mod can hold content per game version. For each kind of content (Definitions, Patches,
-Graphics, Translations, Libraries, each Config folder), the game uses the first of these
-folders that exists in the mod and ignores the others:
-
-1. `CommonPre/`
-2. its own version and the older ones, newest first: `0.15/`, `0.14/`, ...
-3. `CommonPost/`
-4. the mod's root
-
-Folders for versions newer than the game are ignored. The list for the installed game is
-`ModDirLoadOrder` in the snapshot's `ReferenceSourceCode/Constants/Consts.cs`; `validate` reads
-it and warns about folders the installed game ignores.
-
-So when version 0.16 needs a different `Patches/`, put the new one in `0.16/Patches/`: 0.16
-games use it, older games keep using the old one at the root. Version folders do not merge
-with each other, so each must be complete for its kind of content. Within one version (for
-example the default and the experimental branch of 0.15) they cannot tell builds apart; make
-the mod work on both, or tell players which branch it needs.
+When the update changes something the mod uses, players on the older version still need the old
+files. Version folders (`1.0/Patches/`, `0.15/Libraries/`...) let one mod serve both: see the
+stardeus-mod-versions skill, also for making a mod work on only one version.
