@@ -10,6 +10,7 @@ import copy
 from pathlib import Path
 
 from . import jsonc
+from .util import game_key
 
 # Def fields the game takes from the parent even when the child sets them
 CHILD_IGNORED = ("InternalValue", "IsBeing")
@@ -22,7 +23,8 @@ _PROP_REFS = ("String", "BoolSet", "IntSet", "StringSet", "FloatSet", "Vector2Se
 
 
 class DefIndex:
-    def __init__(self):
+    def __init__(self, game: str | None = None):
+        self.game = game  # the game version whose merge rules apply, None for the newest
         self.entries: dict[str, dict] = {}
         self.errors: list[tuple[Path, str]] = []
 
@@ -62,7 +64,7 @@ class DefIndex:
         root["Id"] = ids[-1]
         result = root
         for child in reversed(ids[:-1]):
-            result = merge(result, self.entries[child]["data"], child)
+            result = merge(result, self.entries[child]["data"], child, self.game)
         return result
 
     def missing_parent(self, def_id: str) -> str | None:
@@ -126,18 +128,22 @@ def merge_researchable(base, res):
     return r
 
 
-def merge_spawnable(base, s):
+def merge_spawnable(base, s, game: str | None = None):
     if base is None:
         return copy.deepcopy(s)
     if s is None:
         return copy.deepcopy(base)
+    if game is None or game_key(game) >= (1, 0):
+        # A child's block is taken whole, so a Chance and ChanceLocked of 0 mean "never spawn"
+        return copy.deepcopy(s)
+    # Before 1.0 a child's block that sets nothing was ignored
     override = ((s.get("Chance") or 0) > 0 or (s.get("ChanceLocked") or 0) > 0
                 or (s.get("TierDiff") or 0) != 0 or s.get("Category") is not None
                 or (s.get("SkipOwned") or 0) > 0)
     return copy.deepcopy(s if override else base)
 
 
-def merge(parent: dict, child: dict, child_id: str) -> dict:
+def merge(parent: dict, child: dict, child_id: str, game: str | None = None) -> dict:
     final = copy.deepcopy(parent)
 
     def put(key, value, keep_default=False):
@@ -168,7 +174,7 @@ def merge(parent: dict, child: dict, child_id: str) -> dict:
     put("IsImportant", _truthy(parent, "IsImportant") or _truthy(child, "IsImportant"))
     put("IsAbstract", _truthy(parent, "IsAbstract") and _truthy(child, "IsAbstract"))
     put("Researchable", merge_researchable(parent.get("Researchable"), child.get("Researchable")))
-    put("Spawnable", merge_spawnable(parent.get("Spawnable"), child.get("Spawnable")))
+    put("Spawnable", merge_spawnable(parent.get("Spawnable"), child.get("Spawnable"), game))
     put("Layer", child.get("Layer"))
     put("TranslationVars", child.get("TranslationVars"))
     put("UseParentTexts", _truthy(child, "UseParentTexts"))

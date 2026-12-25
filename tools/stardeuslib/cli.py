@@ -11,14 +11,16 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import build, catalog, decompile, links, logs, mods, newmod, paths, snapshot, validate
+from . import build, catalog, decompile, links, logs, mods, newmod, paths, snapshot, validate, versions
 from .defs import DefIndex
-from .util import LOCAL, PATHS_FILE, ROOT, UserError, load_paths, read_saved, rel, write_json, write_text
+from .util import (LOCAL, PATHS_FILE, ROOT, UserError, game_of, load_paths, read_saved, rel, write_json,
+                   write_text)
 
 
-def _props_xml(managed: str) -> str:
+def _props_xml(managed: str, symbols: list[str]) -> str:
     return ("<Project>\n  <!-- Written by tools/stardeus setup -->\n  <PropertyGroup>\n"
             f"    <StardeusManaged>{Path(managed).as_posix()}</StardeusManaged>\n"
+            f"    <StardeusSymbols>{';'.join(symbols)}</StardeusSymbols>\n"
             "  </PropertyGroup>\n</Project>\n")
 
 
@@ -63,6 +65,11 @@ def _write_vscode(info: dict) -> str:
     return f"VS Code: updated {rel(settings)} ({len(blocks)} schemas)"
 
 
+def _versions_line() -> str:
+    found = [f"{game} ({path.name.rpartition('_')[0]})" for game, path in snapshot.by_game().items()]
+    return f"Game versions mods can be checked and built for: {', '.join(found) or 'none yet'}"
+
+
 def cmd_setup(a) -> int:
     saved = read_saved()
     info = paths.detect(a.game_dir, a.user_dir)
@@ -72,7 +79,6 @@ def cmd_setup(a) -> int:
     info["tools"] = tools
     info["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     write_json(PATHS_FILE, info)
-    write_text(LOCAL / "stardeus.props", _props_xml(info["managed_dir"]))
     print(f"Stardeus {info['game_version'] or '(version unknown)'} found ({info['source']}):")
     for key in ("game_dir", "core_dir", "managed_dir", "user_dir", "mods_dir", "player_log"):
         print(f"  {key:12} {info[key]}")
@@ -81,6 +87,9 @@ def cmd_setup(a) -> int:
     if not a.no_snapshot:
         snap, created = snapshot.make(info, force=a.refresh)
         print(f"Game snapshot: {rel(snap)} ({'created' if created else 'up to date'})")
+        print(_versions_line())
+    order = mods.load_order(snapshot.path_for(info["snapshot_id"]))
+    write_text(LOCAL / "stardeus.props", _props_xml(info["managed_dir"], versions.symbols(order)))
     if a.vscode:
         print(_write_vscode(info))
     print("Tools:")
@@ -109,6 +118,7 @@ def cmd_status(a) -> int:
     if steam.get("target_build_id") and steam.get("build_id") and \
             steam["target_build_id"] != steam["build_id"] and steam["target_build_id"] != "0":
         print("  Steam has an update for Stardeus that is not installed yet")
+    print(_versions_line())
     print(f"User folder: {now['user_dir']}")
     order = mods.load_order(snapshot.path_for(saved["snapshot_id"]))
     ws = mods.workspace_mods(order)
@@ -122,7 +132,9 @@ def cmd_status(a) -> int:
             state = "NOT linked: the game has a different folder with this name"
         else:
             state = f"not linked (tools/stardeus link {m.dir.name})"
-        print(f"  {m.dir.name:28} {m.info.get('ModVersion', '?'):8} {state}")
+        folders = m.game_folders()
+        extra = f", version folders: {', '.join(folders)}" if folders else ""
+        print(f"  {m.dir.name:28} {m.info.get('ModVersion', '?'):8} {state}{extra}")
     if game_mods.is_dir():
         others = [p for p in sorted(game_mods.iterdir())
                   if p.is_dir() and not any(links.same_path(p, game_mods / m.dir.name) for m in ws)]
@@ -172,12 +184,23 @@ def cmd_adopt(a) -> int:
 
 def cmd_validate(a) -> int:
     names = ["--core"] if a.core else a.mods
-    return validate.run(names, load_paths(), a.verbose)
+    return validate.run(names, load_paths(), a.verbose, versions.parse(a.game))
 
 
-def _index(info: dict, with_mods: bool) -> DefIndex:
-    snap = snapshot.current(info)
-    index = DefIndex()
+def cmd_versions(a) -> int:
+    targets = [mods.find_mod(n, []) for n in a.mods] or mods.workspace_mods([])
+    if not targets:
+        raise UserError("There are no mods in mods/ yet. Create one with: tools/stardeus new <Id>")
+    print("\n\n".join(versions.report(m) for m in targets))
+    return 0
+
+
+def _index(info: dict, with_mods: bool, game: str | None) -> DefIndex:
+    games = versions.parse(game)
+    if games and len(games) > 1:
+        raise UserError("Pick one game version here, for example --game 1.0")
+    snap = snapshot.for_game(games[0]) if games else snapshot.current(info)
+    index = DefIndex(game_of(snap.name))
     index.load_dir(snap / "Core/Definitions", "Core")
     if with_mods:
         for m in mods.workspace_mods(mods.load_order(snap)):
@@ -188,7 +211,7 @@ def _index(info: dict, with_mods: bool) -> DefIndex:
 
 
 def cmd_def(a) -> int:
-    index = _index(load_paths(), True)
+    index = _index(load_paths(), True, a.game)
     if a.id not in index.entries:
         hint = difflib.get_close_matches(a.id, list(index.entries), n=5, cutoff=0.5)
         raise UserError(f'No def "{a.id}".' + (f" Close: {', '.join(hint)}" if hint else ""))
@@ -211,7 +234,7 @@ def _props_text(comp: dict) -> str:
 
 
 def cmd_find(a) -> int:
-    index = _index(load_paths(), a.mods)
+    index = _index(load_paths(), a.mods, a.game)
     rows = []
     for def_id in sorted(index.entries):
         if a.id and not re.search(a.id, def_id, re.I):
@@ -289,8 +312,8 @@ def cmd_diff(a) -> int:
     def pick(name: str | None, default: Path) -> Path:
         if not name:
             return default
-        for p, _ in snaps:
-            if p.name.startswith(name):
+        for p, _ in reversed(snaps):
+            if p.name.startswith((name, f"v{name}")):
                 return p
         raise UserError(f'No snapshot starts with "{name}". Have: ' + ", ".join(p.name for p, _ in snaps))
 
@@ -318,7 +341,7 @@ def cmd_decompile(a) -> int:
 def cmd_build(a) -> int:
     info = load_paths()
     mod = mods.find_mod(a.mod, mods.load_order(None))
-    return build.run(mod, info, a.configuration)
+    return build.run(mod, info, a.configuration, versions.parse(a.game))
 
 
 def cmd_sync_catalog(a) -> int:
@@ -365,12 +388,19 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("validate", help="check mods the way the game loads them")
     s.add_argument("mods", nargs="*", help="mod folders or Ids (default: all in mods/)")
     s.add_argument("--core", action="store_true", help="check the game's own files against its schemas")
+    s.add_argument("--game", help="game versions to check for: 0.15, 1.0, 0.15,1.0 or all (default: the "
+                                  "installed game)")
     s.add_argument("--verbose", "-v", action="store_true", help="also show notes")
     s.set_defaults(func=cmd_validate)
+
+    s = sub.add_parser("versions", help="which folder of a mod each game version reads (1.0/, 0.15/, root)")
+    s.add_argument("mods", nargs="*", help="mod folders or Ids (default: all in mods/)")
+    s.set_defaults(func=cmd_versions)
 
     s = sub.add_parser("def", help="show a def as the game builds it (ParentId chain merged)")
     s.add_argument("id", help="def id, for example Objects/Devices/Battery")
     s.add_argument("--raw", action="store_true", help="the file as written, without the merge")
+    s.add_argument("--game", help="the game version to look in, for example 0.15 (default: the installed game)")
     s.set_defaults(func=cmd_def)
 
     s = sub.add_parser("find", help="search defs by id, component, property, parent or layer")
@@ -381,6 +411,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--layer")
     s.add_argument("--raw", action="store_true", help="search the files as written")
     s.add_argument("--mods", action="store_true", help="include the workspace mods")
+    s.add_argument("--game", help="the game version to look in, for example 0.15 (default: the installed game)")
     s.add_argument("--limit", type=int, default=200)
     s.set_defaults(func=cmd_find)
 
@@ -398,8 +429,8 @@ def parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_snapshot)
 
     s = sub.add_parser("diff", help="what changed in Core between two snapshots (game updates)")
-    s.add_argument("old", nargs="?")
-    s.add_argument("new", nargs="?")
+    s.add_argument("old", nargs="?", help="a snapshot or a game version, for example 0.15")
+    s.add_argument("new", nargs="?", help="a snapshot or a game version, for example 1.0")
     s.add_argument("--path", help="glob on Core-relative paths, for example 'Definitions/*'")
     s.add_argument("--file", help="show the changes of one Core-relative file")
     s.add_argument("--limit", type=int, default=100)
@@ -414,6 +445,8 @@ def parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("build", help="build a mod's C# project into its Libraries folder")
     s.add_argument("mod")
+    s.add_argument("--game", help="build for these game versions into <version>/Libraries: 1.0, 0.15,1.0 or all "
+                                  "(default: the installed game, into Libraries)")
     s.add_argument("--configuration", default="Release")
     s.set_defaults(func=cmd_build)
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +17,18 @@ APP_ID = "1380910"
 
 class UserError(Exception):
     """A problem the user can fix. Printed without a traceback."""
+
+
+def game_of(version: str | None) -> str | None:
+    """The game version mods are made for, "0.15" for "v0.15.23" or "1.0" for "1.0.0-rc14"."""
+    m = re.match(r"v?(\d+)\.(\d+)", version or "")
+    return f"{int(m.group(1))}.{int(m.group(2))}" if m else None
+
+
+def game_key(game: str) -> tuple[int, int]:
+    """Sorts "0.15" below "1.0"."""
+    major, minor = game.split(".")
+    return int(major), int(minor)
 
 
 def read_json(path: Path):

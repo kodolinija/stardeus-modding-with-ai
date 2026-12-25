@@ -1,4 +1,8 @@
 <Project>
     <!-- Points every mod's C# project at this computer's game DLLs (local/stardeus.props is written by tools/stardeus setup) -->
     <Import Project="$(MSBuildThisFileDirectory)../local/stardeus.props" Condition="Exists('$(MSBuildThisFileDirectory)../local/stardeus.props')" />
+    <PropertyGroup>
+        <!-- For #if in C#: STARDEUS_1_0_OR_NEWER, STARDEUS_0_15_OR_NEWER... up to the game version built for -->
+        <DefineConstants>$(DefineConstants);$(StardeusSymbols)</DefineConstants>
+    </PropertyGroup>
 </Project>

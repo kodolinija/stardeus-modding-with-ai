@@ -129,6 +129,12 @@
     },
     {
       "fileMatch": [
+        "**/Config/Illnesses/**/*.json"
+      ],
+      "schema": "IllnessDef.schema.json"
+    },
+    {
+      "fileMatch": [
         "**/Config/Inventory/Items/**/*.json"
       ],
       "schema": "InventoryItemDef.schema.json"
@@ -150,6 +156,12 @@
         "**/Config/Materials/**/*.json"
       ],
       "schema": "MatType.schema.json"
+    },
+    {
+      "fileMatch": [
+        "**/Config/Medical/Medicines/**/*.json"
+      ],
+      "schema": "MedicineDef.schema.json"
     },
     {
       "fileMatch": [
@@ -279,6 +291,12 @@
     },
     {
       "fileMatch": [
+        "**/Config/Space/Biomes/**/*.json"
+      ],
+      "schema": "SpaceBiomeDef.schema.json"
+    },
+    {
+      "fileMatch": [
         "**/Config/Space/Deposits/**/*.json"
       ],
       "schema": "DepositConfig.schema.json"
@@ -288,6 +306,18 @@
         "**/Config/Space/Effects/**/*.json"
       ],
       "schema": "SpaceEffectConfig.schema.json"
+    },
+    {
+      "fileMatch": [
+        "**/Config/Space/Hazards/**/*.json"
+      ],
+      "schema": "SpaceHazardDef.schema.json"
+    },
+    {
+      "fileMatch": [
+        "**/Config/Space/Landmarks/**/*.json"
+      ],
+      "schema": "LandmarkDef.schema.json"
     },
     {
       "fileMatch": [
@@ -306,6 +336,18 @@
         "**/Config/Space/SectorTemplates/**/*.json"
       ],
       "schema": "SectorTemplate.schema.json"
+    },
+    {
+      "fileMatch": [
+        "**/Config/Space/StarClasses/**/*.json"
+      ],
+      "schema": "StarClassDef.schema.json"
+    },
+    {
+      "fileMatch": [
+        "**/Config/Space/Terrain/**/*.json"
+      ],
+      "schema": "SpaceTerrainDef.schema.json"
     },
     {
       "fileMatch": [
@@ -354,6 +396,12 @@
         "**/Config/Story/Generators/**/*.json"
       ],
       "schema": "StoryGenDef.schema.json"
+    },
+    {
+      "fileMatch": [
+        "**/Config/Substances/**/*.json"
+      ],
+      "schema": "SubstanceDef.schema.json"
     },
     {
       "fileMatch": [

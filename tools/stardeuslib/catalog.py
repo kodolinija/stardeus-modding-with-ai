@@ -49,6 +49,18 @@ def schema_for(mods_relative: str) -> str | None:
     return None
 
 
+@lru_cache(maxsize=1)
+def config_folders() -> tuple[str, ...]:
+    """The Config folders the game loads, for example "Config/Traits/Defs", longest first."""
+    found = set()
+    for e in read_entries():
+        for pattern in e["fileMatch"]:
+            m = re.fullmatch(r"\*\*/(Config/.+)/\*\*/\*\.json", pattern)
+            if m:
+                found.add(m.group(1))
+    return tuple(sorted(found, key=lambda f: (-len(f), f)))
+
+
 def sync_from_vscode(settings_path: Path) -> int:
     """Maintainers: copy the json.schemas block that Game/Generate JSON Schemas writes."""
     data, _ = jsonc.load(settings_path)
@@ -65,4 +77,5 @@ def sync_from_vscode(settings_path: Path) -> int:
         "entries": result,
     })
     entries.cache_clear()
+    config_folders.cache_clear()
     return len(result)

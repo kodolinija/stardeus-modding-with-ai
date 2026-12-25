@@ -16,7 +16,7 @@ from . import catalog, jsonc, links, mods, patch, snapshot
 from .defs import CHILD_IGNORED, RESEARCH_DROPPED, DefIndex, merge_property, name_key
 from .jpeg import image_info
 from .schema import Validator
-from .util import LOCAL, TEMPLATES, UserError, rel, write_text
+from .util import LOCAL, TEMPLATES, UserError, game_of, rel, write_text
 
 # SelfInit skips assemblies whose name starts with one of these (Game.Utils SelfInit.cs)
 ASSEMBLY_BLACKLIST = ("Unity", "mscorlib", "netstandard", "KLUnityUtils", "ProjectDawn.",
@@ -67,13 +67,17 @@ class Report:
 
 
 class Context:
-    """What the game itself provides, read from the workspace's snapshot of the install."""
+    """What the game itself provides, read from the workspace's snapshot of the install, or of
+    another game version."""
 
-    def __init__(self, paths: dict):
+    def __init__(self, paths: dict, game: str | None = None):
         self.paths = paths
-        self.snap = snapshot.current(paths)
+        self.chosen = game is not None
+        self.snap = snapshot.for_game(game) if game else snapshot.current(paths)
+        self.version = self.snap.name.rpartition("_")[0]
         self.core = self.snap / "Core"
         self.order = mods.load_order(self.snap)
+        self.game = game_of(self.version) or mods.newest_in(self.order)
         self._schemas: dict[str, Validator | None] = {}
         self.missing_schemas: set[str] = set()
 
@@ -90,9 +94,13 @@ class Context:
 
     @cached_property
     def core_defs(self) -> DefIndex:
-        index = DefIndex()
+        index = DefIndex(self.game)
         index.load_dir(self.core / "Definitions", "Core")
         return index
+
+    @cached_property
+    def ships_schemas(self) -> bool:
+        return any((self.core / "Config/Schemas").glob("*.schema.json"))
 
     @cached_property
     def disabled_mods(self) -> dict[str, dict]:
@@ -219,7 +227,7 @@ def _walk_json(mod_dir: Path):
 
 
 def validate_mod(mod: mods.Mod, ctx: Context, all_mods: list[mods.Mod]) -> Report:
-    r = Report(f"{mod.id} ({rel(mod.dir)})")
+    r = Report(f"{mod.id} ({rel(mod.dir)})" + (f" on Stardeus {ctx.version}" if ctx.chosen else ""))
     where = lambda p: p.relative_to(mod.dir).as_posix()  # noqa: E731
 
     # ModInfo
@@ -246,7 +254,7 @@ def validate_mod(mod: mods.Mod, ctx: Context, all_mods: list[mods.Mod]) -> Repor
                                         f"{why}: fix the mod and raise ModVersion above "
                                         f'{listed.get("Version") or "it"} before uploading')
         if not mod.info.get("GameVersion"):
-            r.warn("ModInfo.json", f'"GameVersion" is not set (this game is {ctx.paths.get("game_version")})')
+            r.warn("ModInfo.json", f'"GameVersion" is not set (this game is {ctx.version})')
         ids = [m.id for m in all_mods]
         if ids.count(mod.id) > 1:
             r.error("ModInfo.json", f'another mod in mods/ also has the Id "{mod.id}"; the game loads only one')
@@ -259,16 +267,14 @@ def validate_mod(mod: mods.Mod, ctx: Context, all_mods: list[mods.Mod]) -> Repor
             r.warn("ModInfo.json", 'avoid Ids ending in "Template": the game treats such folders specially')
 
     # Version folders
-    for top in mods.TOP_FOLDERS:
-        found = mod.candidates(top)
-        if len(found) > 1:
-            r.warn(where(found[1]), f"ignored on this game version: the game reads {where(found[0])} "
-                                    "instead (a mod uses one version folder per kind of content)")
+    for severity, at, message in mods.folder_problems(mod):
+        r.add(severity, at, message)
 
     patches_dir = mod.content("Patches")
     patch_files: list[Path] = []
     all_json = list(_walk_json(mod.dir))
     mod_sprites = _mod_sprites(mod)
+    unread = {seg for seg in mod.segments() if seg not in mod.order}
 
     for f in all_json:
         rel_path = where(f)
@@ -277,8 +283,11 @@ def validate_mod(mod: mods.Mod, ctx: Context, all_mods: list[mods.Mod]) -> Repor
         if patches_dir and _is_under(f, patches_dir):
             patch_files.append(f)
             continue
-        if any(_is_under(f, c) for c in mod.candidates("Patches")):
-            continue  # a shadowed Patches folder, reported above
+        if f.relative_to(mod.dir).parts[0] in unread:
+            continue  # another game version's folder, or one that no version reads
+        kind = mods.kind_of(mod.strip_version(f))
+        if kind and mod.content_segment(kind) != mod.version_segment(f):
+            continue  # this game version reads another folder instead, reported above
         try:
             data, notes = jsonc.load(f)
         except jsonc.JsoncError as e:
@@ -297,6 +306,8 @@ def validate_mod(mod: mods.Mod, ctx: Context, all_mods: list[mods.Mod]) -> Repor
         if v:
             for ptr, msg in v.validate(data):
                 r.error(rel_path, f"{ptr}: {msg}")
+        elif kind and kind.startswith("Config/") and ctx.ships_schemas:
+            r.warn(rel_path, f"Stardeus {ctx.game} does not read {kind}/, only other game versions do")
         if stripped.startswith("Config/") and (ctx.core / stripped).is_file():
             if stripped.startswith("Config/Tunable/"):
                 r.info(rel_path, "tunable values override the game's by key")
@@ -333,7 +344,7 @@ def _mod_sprites(mod: mods.Mod) -> list[str]:
 
 def _all_defs(ctx: Context, all_mods: list[mods.Mod]) -> DefIndex:
     """Core plus every workspace mod, the way the game would see them together."""
-    index = DefIndex()
+    index = DefIndex(ctx.game)
     index.entries = dict(ctx.core_defs.entries)
     for m in all_mods:
         d = m.content("Definitions")
@@ -349,7 +360,7 @@ def _check_defs(mod, ctx: Context, all_mods, r: Report, mod_sprites: list[str]) 
     defs_dir = mod.content("Definitions")
     if not defs_dir:
         return
-    own = DefIndex()
+    own = DefIndex(ctx.game)
     own.load_dir(defs_dir, mod.id)
     combined = _all_defs(ctx, all_mods)
     for def_id, e in own.entries.items():
@@ -366,7 +377,7 @@ def _check_defs(mod, ctx: Context, all_mods, r: Report, mod_sprites: list[str]) 
             continue
         for other in all_mods:
             od = other.content("Definitions")
-            if other is not mod and od and (od / f"{def_id}.json").is_file():
+            if other.dir != mod.dir and od and (od / f"{def_id}.json").is_file():
                 r.error(at, f'mod "{other.id}" defines the same def id; only one of them loads')
         if not data.get("IsAbstract") and not data.get("Layer"):
             r.error(at, '"Layer" is required in every def that is not abstract, even when it has '
@@ -515,7 +526,7 @@ def _check_patches(mod, ctx: Context, all_mods, files: list[Path], r: Report) ->
                 r.warn(at, f'targetMod "{target_mod}" is not in mods/, so the patch cannot be checked; '
                            "it does nothing for players who do not have that mod")
                 continue
-            base = other.dir / target
+            base = other.content_file(target) or other.dir / target
         if not base.is_file():
             hint = _closest_file(ctx.core, target) if target_mod == "Core" else None
             r.error(at, f'target "{target}" does not exist in {target_mod}, so the patch does nothing'
@@ -535,7 +546,7 @@ def _check_patches(mod, ctx: Context, all_mods, files: list[Path], r: Report) ->
         for p in problems:
             (r.error if p.severity == "error" else r.warn)(at, str(p))
 
-    out_root = LOCAL / "patched" / mod.dir.name
+    out_root = LOCAL / "patched" / (f"{mod.dir.name}@{ctx.game}" if ctx.chosen else mod.dir.name)
     if out_root.is_dir() and not links.is_link(out_root):
         shutil.rmtree(out_root)
     for (target_mod, target), (doc, sources) in results.items():
@@ -705,7 +716,7 @@ def _check_link(mod, ctx: Context, r: Report) -> None:
 
 def validate_core(ctx: Context) -> Report:
     """Validates the game's own JSON with its own schemas: proves the validator and catalog agree."""
-    r = Report(f"Core ({ctx.paths.get('game_version')})")
+    r = Report(f"Core ({ctx.version})")
     checked = 0
     for f in sorted(ctx.core.rglob("*.json")):
         relp = f.relative_to(ctx.core).as_posix()
@@ -733,8 +744,28 @@ def validate_core(ctx: Context) -> Report:
     return r
 
 
-def run(names: list[str], paths: dict, verbose: bool) -> int:
-    ctx = Context(paths)
+def run(names: list[str], paths: dict, verbose: bool, games: list[str] | None = None) -> int:
+    """Checks for the installed game, or for every version in games (from their snapshots)."""
+    contexts = [Context(paths, game) for game in games] if games else [Context(paths)]
+    codes = [_run_one(names, ctx, verbose) for ctx in contexts]
+    if names != ["--core"]:
+        checked = [ctx.game for ctx in contexts]
+        if games:
+            print("Checked for " + ", ".join(f"Stardeus {c.game} ({c.version})" for c in contexts) + ".")
+        targets = [mods.find_mod(n, []) for n in names] if names else mods.workspace_mods([])
+        missed: dict[str, list[str]] = {}
+        for mod in targets:
+            for game in mod.game_folders():
+                if game not in checked:
+                    missed.setdefault(game, []).append(mod.dir.name)
+        for game, found in missed.items():
+            how = f"--game {game}" if game in snapshot.by_game() else "see the stardeus-mod-versions skill"
+            print(f"Not checked for Stardeus {game}: {', '.join(found)} "
+                  f"{'has' if len(found) == 1 else 'have'} a {game}/ folder ({how}).")
+    return max(codes)
+
+
+def _run_one(names: list[str], ctx: Context, verbose: bool) -> int:
     all_mods = mods.workspace_mods(ctx.order)
     if names == ["--core"]:
         reports = [validate_core(ctx)]

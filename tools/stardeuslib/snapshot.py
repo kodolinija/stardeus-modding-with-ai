@@ -2,6 +2,8 @@
 
 Agents read the game from here (no permission prompts, no sandbox limits), and after a game
 update two snapshots show what changed. Graphics are not copied, only listed in graphics.txt.
+The newest snapshot of every game version (0.15, 1.0) stays, with the game's DLLs, so that a mod
+can be checked and built for a version that is not the installed one.
 """
 from __future__ import annotations
 
@@ -10,11 +12,12 @@ import fnmatch
 import hashlib
 import os
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .links import is_link
-from .util import LOCAL, UserError, read_json, write_json
+from .util import LOCAL, UserError, game_key, game_of, read_json, write_json
 
 GAME = LOCAL / "game"
 TEXT_SUFFIXES = {".json", ".cs", ".csv", ".txt", ".md"}
@@ -32,18 +35,24 @@ def is_complete(path: Path) -> bool:
     return (path / "meta.json").is_file()
 
 
+def _copy_files(jobs: list[tuple[Path, Path]]) -> int:
+    for folder in {target.parent for _, target in jobs}:
+        folder.mkdir(parents=True, exist_ok=True)
+    # Thousands of small files: virus scanners make each copy slow, not the disk
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda job: shutil.copyfile(*job), jobs))
+    return len(jobs)
+
+
 def _copy_tree(src: Path, dst: Path) -> int:
-    count = 0
+    jobs = []
     for dirpath, _, files in os.walk(src):
         rel = Path(dirpath).relative_to(src)
         for name in files:
             if Path(name).suffix.lower() not in TEXT_SUFFIXES:
                 continue
-            target = dst / rel / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(Path(dirpath) / name, target)
-            count += 1
-    return count
+            jobs.append((Path(dirpath) / name, dst / rel / name))
+    return _copy_files(jobs)
 
 
 def _graphics_index(graphics: Path) -> list[str]:
@@ -64,10 +73,19 @@ def _safe_rmtree(path: Path) -> None:
         shutil.rmtree(path)
 
 
+def _copy_managed(info: dict, snap: Path) -> None:
+    managed = Path(info["managed_dir"])
+    if managed.is_dir():
+        _copy_files([(p, snap / "Managed" / p.name) for p in managed.glob("*.dll")])
+
+
 def make(info: dict, force: bool = False) -> tuple[Path, bool]:
     """Creates the snapshot for the installed build unless it exists. Returns (path, created)."""
     dest = path_for(info["snapshot_id"])
     if is_complete(dest) and not force:
+        if not (dest / "Managed").is_dir():  # made before snapshots kept the DLLs
+            _copy_managed(info, dest)
+            prune(keep_id=info["snapshot_id"])
         return dest, False
     core = Path(info["core_dir"])
     tmp = dest.with_name(dest.name + ".partial")
@@ -90,6 +108,7 @@ def make(info: dict, force: bool = False) -> tuple[Path, bool]:
     managed = Path(info["managed_dir"])
     dlls = sorted(p.name for p in managed.glob("*.dll")) if managed.is_dir() else []
     (tmp / "managed.txt").write_text("\n".join(dlls) + "\n", encoding="utf-8")
+    _copy_managed(info, tmp)
     write_json(tmp / "meta.json", {
         "snapshot_id": info["snapshot_id"],
         "game_version": info.get("game_version"),
@@ -114,10 +133,44 @@ def all_snapshots() -> list[tuple[Path, dict]]:
     return sorted(found, key=lambda x: x[1].get("created", ""))
 
 
+def by_game() -> dict[str, Path]:
+    """The newest snapshot of each game version, oldest version first: {"0.15": ..., "1.0": ...}."""
+    newest = {}
+    for path, meta in all_snapshots():
+        game = game_of(meta.get("game_version") or path.name)
+        if game:
+            newest[game] = path
+    return {game: newest[game] for game in sorted(newest, key=game_key)}
+
+
+def for_game(game: str) -> Path:
+    found = by_game()
+    if game not in found:
+        raise UserError(
+            f"There is no snapshot of Stardeus {game} (have: {', '.join(found) or 'none'}). Install that "
+            "version once: in Steam, right click Stardeus > Properties > Game Versions & Betas, pick "
+            "a branch that has it, wait for the download, then run: tools/stardeus setup")
+    return found[game]
+
+
+def managed_dir(snap: Path, paths: dict) -> Path:
+    """The DLLs of the snapshot's game version."""
+    if snap.name == paths.get("snapshot_id"):
+        return Path(paths["managed_dir"])
+    if not (snap / "Managed").is_dir():
+        raise UserError(f"The snapshot {snap.name} has no game DLLs. Switch Steam to that version, "
+                        "then run: tools/stardeus setup")
+    return snap / "Managed"
+
+
 def prune(keep_id: str, keep: int = KEEP) -> None:
-    snaps = all_snapshots()
-    removable = [p for p, _ in snaps if p.name != keep_id]
-    while len(removable) > keep - 1:
+    newest = {p.name for p in by_game().values()} | {keep_id}
+    snaps = [p for p, _ in all_snapshots()]
+    for p in snaps:
+        if p.name not in newest:
+            _safe_rmtree(p / "Managed")
+    removable = [p for p in snaps if p.name not in newest]
+    while removable and len(removable) + len(newest) > keep:
         _safe_rmtree(removable.pop(0))
     for p in GAME.glob("*.partial") if GAME.is_dir() else []:
         _safe_rmtree(p)
