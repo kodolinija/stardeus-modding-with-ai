@@ -54,7 +54,7 @@ checked against that version.
 
 | Request | Do |
 |---|---|
-| "Make it work on 1.0 too", "support both" | Leave the root as it is for 0.15. Find what breaks or differs on 1.0 (below), and put complete copies of only those kinds in `1.0/`, changed for 1.0 |
+| "Make it work on 1.0 too", "support both" | Leave the root as it is for 0.15. Find what breaks or differs on 1.0 (below), and put complete copies of only those kinds in `1.0/`, changed for 1.0. Add `0.15/empty.txt`, so that the Workshop item is tagged for 0.15 too |
 | "Make it work on 0.15 too" (a mod made for 1.0) | Move the kinds that differ from the root into `1.0/`, and put the 0.15 variant in `0.15/`. What both can use stays in the root |
 | "Only 1.0" | Move all content into `1.0/`. On 0.15 the mod then loads with nothing in it |
 | "Only 0.15" | Move all content into `0.15/`, and add `1.0/<Kind>/empty.txt` for every kind the mod has, each Config folder included, because 1.0 reads `0.15/` too |
@@ -110,8 +110,11 @@ differences in few places, for example one static class with a method per differ
    were applied, with their version folder.
 4. Set `GameVersion` to the newest version supported, raise `ModVersion`, and name the versions in
    the description.
-5. Upload once, from the newest version supported: the item's version tag is the version of the game
-   that uploads, and replaces the one before (stardeus-mod-workshop skill).
+5. Upload once, from the newest version supported. The Workshop item is tagged for the version of the
+   game that uploads and for every version folder in the mod, and the new tags replace the old ones
+   (stardeus-mod-workshop skill). When the files of a supported version are in the root, give it a
+   folder with only a text file (`0.15/empty.txt`): it adds the tag and hides nothing. An upload from
+   0.15 tags the item for 0.15 only.
 
 Version folders cannot tell two builds of the same version apart (the default and the
 experimental branch of 1.0). Make the mod work on both, or tell players which one it needs.

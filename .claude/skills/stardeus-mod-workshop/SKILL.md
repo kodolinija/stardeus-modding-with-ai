@@ -38,10 +38,12 @@ this run, or the game has turned this mod version off. In the console, `mod debu
 builds and opens that folder without uploading.
 
 Each upload sets the title (`Name`), the description, the preview (`ModCover.jpg`), the
-files, the tags (`Mod`, the game version like `v0.15`, and `Cheat` for cheat mods), and makes
-the item **public**, even if it was hidden on Steam before. The version tag is the version of the
-game that uploads, and it replaces the one from the last upload, also when the mod supports more
-versions: upload from the newest one, and name the others in the description.
+files, the tags (`Mod`, the game versions like `v1.0` and `v0.15`, and `Cheat` for cheat mods), and
+makes the item **public**, even if it was hidden on Steam before. The version tags are the version of
+the game that uploads and every version folder in the mod (`1.0/`, `0.15/`), and they replace the
+tags of the last upload. For a version whose files are in the root, add a folder with only a text
+file in it (`0.15/empty.txt`); empty folders are left out of the upload. 0.15 does not look at the
+folders and tags only itself, so upload from the newest version, and name them all in the description.
 
 ## After the first upload
 
