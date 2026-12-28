@@ -134,6 +134,17 @@ reflection and postfixes: `OpenCapsuleHotkey` in https://github.com/kodolinija/s
 console (the key left of 1). `tools/stardeus log --mod <Id>` collects them and the exceptions
 from the mod's code.
 
+From 1.0 on, the game goes on when a listener of your mod throws in a signal: the error is logged, the
+other listeners still run, and the player sees a "Mod Issue" popup with the mod's name, once per session.
+Don't count on it. If it happens in `AfterLoad`, `AfterLoadState` or `AfterLoadSaveState`, the player is
+told that a part of the save could not be restored. Before 1.0 the same error could stop whatever the
+game was doing, the loading of a save included.
+
+An error anywhere else in a load (a Harmony patch, for example) ends that load. If the main menu can't
+come up either, the game offers to restart without your mod. A step that never finishes counts too:
+after a minute in which the load did nothing, the player is offered to restart without mods. So never
+wait in a load for something that may not come.
+
 ## Performance
 
 Code in ticks, frames and per-entity updates runs thousands of times a minute: no allocations
