@@ -221,6 +221,17 @@ stations. Its JSON is in `Config/Space/`. In the files and the code a place is s
 - In the console, `chart all` shows the whole map, `front here <EffectId>` brings a storm to the ship and
   `opportunity here Comet` lets a comet pass.
 
+### What becomes of people at the ending
+
+`Config/Fates/<Id>.json` is one fate of a colonist after the planet is settled (`ColonistFate.cs` in
+`Constants/`). The text `fate.<Id>` is a headline that ends in a colon, with the names below it.
+
+- `Chance` is a weight against the other fates somebody could get. From 1.0 on the life they lived
+  counts too: `Jobs` and `BestAtJob`, and the curves `TrustCurve`, `SanityCurve`, `HealthCurve` and
+  `AgeCurve` (ids from `Config/Curves/Fates`), which multiply the chance. At 0 the fate is ruled out.
+- `Max` is how many can get it, `Order` where the epilogue tells it.
+- Children under 13 only get fates with `"IncludeMinors": true`. Leave it out for anything grim.
+
 ### How long a research takes
 
 From 1.0 on, paying for a research doesn't unlock it yet: the ship's computers process its datoids
