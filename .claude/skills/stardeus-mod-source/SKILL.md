@@ -13,7 +13,7 @@ Everything below lives in the snapshot `local/game/<build>/Core/` (the `snapshot
 | Folder | What is in it |
 |---|---|
 | `Definitions/` | Defs: devices (`Objects/Devices`), furniture, cosmetics, items and materials (`Obj/...`), walls, floors and doors (`Structure/...`), beings, research (`Research/<Category>`). Id = path without `.json` |
-| `Config/` | Data loaded by type: `Traits`, `Quests`, `Story` (events, generators), `Materials`, `Craftable` (recipes), `Tunable` (global numbers), `Curves`, `Species`, `Body`, `Needs`, `Jobs`, `Economy`, `Diplomacy`, `Ships`, `UITheme`... and `Schemas` |
+| `Config/` | Data loaded by type: `Traits`, `Quests`, `Story` (events, generators), `Materials`, `Craftable` (recipes), `Tunable` (global numbers), `Curves`, `Species`, `Body`, `Needs`, `Jobs`, `Economy`, `Diplomacy`, `Ships`, `UITheme`, from 1.0 on also `Space` (the galaxy), `Illnesses`, `Medical`, `Substances`... and `Schemas` |
 | `Translations/` | `English.csv` and other languages: `key,text,version,comment` |
 | `ReferenceSourceCode/` | The game's C#, for reading. Nothing compiles against it; mods reference the game's DLLs |
 

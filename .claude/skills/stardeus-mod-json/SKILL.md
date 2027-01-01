@@ -196,6 +196,31 @@ or `Chicken`.
   reported as an error.
 - `SpoilDays` in a material's file is how long it stays good. 0 never spoils.
 
+### The galaxy
+
+From 1.0 on, the universe is a galaxy of star systems with places in them: planets, asteroid zones,
+stations. Its JSON is in `Config/Space/`. In the files and the code a place is still called a sector.
+
+| Folder | What is in it |
+|---|---|
+| `Biomes` | The kinds of regions: what is found there, its weather, factions, events and danger |
+| `SectorTemplates` | The kinds of places |
+| `POIs`, `Deposits` | What a place can hold. The id of a deposit is the id of its material |
+| `Effects`, `Hazards` | Storms and other things a place does to the ship, and what protects from them |
+| `StarClasses`, `Terrain` | Stars, and what debris fields, rifts and nebula walls change nearby |
+| `Landmarks` | See above |
+
+- In a biome, `Deposits`, `POIs`, `Places`, `Factions` and `Events` multiply what is normal: 2 is twice as
+  often, 0 is never, and what isn't named stays at 1. A new deposit needs no biome to appear.
+- A new biome needs the texts `spacebiome.<Id>`, `.desc` and `.feature` (the region's name, `{0} Drift`),
+  and a `Color` if no sky in `Config/Visuals/SpaceSky` names it.
+- A hazard describes an effect that exists, its `Counter` and the text `space.hazard.<Id>.desc`. Naming a
+  counter changes what the player reads. What the counter does has to work by itself. Each effect can
+  have one hazard only, so patch Core's to change it. A new storm needs C# (`SpaceEffect`).
+- The galaxy is made once, when a game starts. Test changes to biomes, places and deposits in a new game.
+- In the console, `chart all` shows the whole map, `front here <EffectId>` brings a storm to the ship and
+  `opportunity here Comet` lets a comet pass.
+
 ### How long a research takes
 
 From 1.0 on, paying for a research doesn't unlock it yet: the ship's computers process its datoids
