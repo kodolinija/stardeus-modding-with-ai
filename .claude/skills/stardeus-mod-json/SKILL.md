@@ -163,6 +163,39 @@ team meets there. It takes two JSON files, a sprite and texts. Core's own are in
 - Try it in the console: `landmark list` shows where they are, and `landmark lead <Id>` tells the player
   about one and pins it on the starmap.
 
+### Illnesses, medicine and drugs
+
+From 1.0 on these are JSON alone. Copy the closest Core file; the schema lists the fields, and the C#
+class named here explains them.
+
+- **An illness** is `Config/Illnesses/<Id>.json` (`IllnessDef.cs`): how fast it grows, how fast the body
+  becomes immune, what a doctor's care does, and its `Stages`, the first from `Mild`. Its texts are
+  `cond.<Id>` and `cond.<Id>.desc`. Nobody catches it until something causes it: the effect `Illness`
+  of a story that asks for a decision (`What` is the illness id), or `IllnessExposure.Infect` in C#.
+- **A medicine** is a material of the group `Medicine` and `Config/Medical/Medicines/<Id>.json`
+  (`MedicineDef.cs`): its `Material`, `Tier`, `Potency` and `MaxTendQuality`. Doctors use it on their
+  own, as far as the player's policy allows its tier.
+- **A drug or a drink** is a material (group `Drugs`, or `Medicine` for one that heals) and
+  `Config/Substances/<Id>.json` (`SubstanceDef.cs`). `High` is required. `After`, `Tolerance`,
+  `Addiction` and `Overdose` are optional. It is called what its material is called.
+- `"Radiation"` in a file of `Config/Materials` makes a material radiate. People who stay beside it get
+  sick.
+
+### Farm animals
+
+From 1.0 on, animals breed and give products. What a species does is in `Config/Species/Types/<Id>.json`
+(`Species.cs`), what one animal gives is in its def (`Definitions/Beings/`). Start from `Cow`, `Sheep`
+or `Chicken`.
+
+- The species flag `Livestock` makes it a farm animal, which pens and door permissions tell from a pet.
+- Breeding: `MateMtbHours`, `BreedingCap`, `GestationDays`, `LitterWeights`, and `LifeStages` for how the
+  young grow up. The def needs the components `Growth`, `Mating` and, if it gives birth, `Pregnancy`.
+- Products: the component `AnimalProduct` (milk, wool) or `EggLayer`. A fertilized egg is a material
+  with `HatchDays` and `HatchSpecies`.
+- A new biological species needs organs of its own. One that is born with another species' organs is
+  reported as an error.
+- `SpoilDays` in a material's file is how long it stays good. 0 never spoils.
+
 ### How long a research takes
 
 From 1.0 on, paying for a research doesn't unlock it yet: the ship's computers process its datoids
