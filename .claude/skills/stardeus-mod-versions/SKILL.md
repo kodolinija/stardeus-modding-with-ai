@@ -89,6 +89,9 @@ If nothing differs, add no folders: say that the same files work on both.
 - **C#**: the old starmap, the hyperjump queue and the ship's old flight code are gone, with nothing in
   their place to keep old mods working. Look in `Galaxy/` of the reference source.
   `Situation.Colonists` counts people from 13 on, the younger ones are in `Situation.Children`.
+- **Trading in C#**: each piece that is sold or bought moves the price, so `TradeableItem.FinalPriceOfOne`
+  is the price of the next piece, not of a whole deal divided by its size. Don't multiply it by an
+  amount. What a deal costs is in `Systems/Trade/DealPrices.cs` of the reference source.
 
 ## C#
 

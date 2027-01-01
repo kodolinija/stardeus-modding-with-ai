@@ -212,6 +212,11 @@ stations. Its JSON is in `Config/Space/`. In the files and the code a place is s
 
 - In a biome, `Deposits`, `POIs`, `Places`, `Factions` and `Events` multiply what is normal: 2 is twice as
   often, 0 is never, and what isn't named stays at 1. A new deposit needs no biome to appear.
+- What traders ask and pay depends on the place. `Goods` in a biome and in a faction
+  (`Config/Diplomacy/Factions`) multiplies the price of a market group or of one material: 0.8 is cheap,
+  1.2 is dear. Ores follow the biome's `Deposits` instead. Your own raw and refined materials take part
+  through their market group (`Ore`, `Food`, `Flora`, `Organic`, `Material`, `Electronics`, `Energy`,
+  `Hyperfuel`). Everything else costs the same everywhere.
 - A new biome needs the texts `spacebiome.<Id>`, `.desc` and `.feature` (the region's name, `{0} Drift`),
   and a `Color` if no sky in `Config/Visuals/SpaceSky` names it.
 - A hazard describes an effect that exists, its `Counter` and the text `space.hazard.<Id>.desc`. Naming a
