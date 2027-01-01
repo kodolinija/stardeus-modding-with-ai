@@ -91,6 +91,6 @@ Rules for specific files (Claude Code applies them on its own): `.claude/rules/m
 - Small focused mod examples (JSON patches, traits, story events, research, a C# hotkey with Harmony): https://github.com/kodolinija/stardeus-mod-examples
 - Empty mod: https://github.com/kodolinija/stardeus-mod-empty
 - UI color theme template: https://github.com/kodolinija/stardeus-ui-theme-template
-- Stardeus Discord, #stardeus-modding: https://discord.com/invite/89amEwP
+- Stardeus Discord, #stardeus-modding: https://discord.com/invite/hNBDxWsTgC
 - Modding videos: https://www.youtube.com/playlist?list=PLvm1mLYInibc8n0Q5_caRql5nEUiBwvTC
 - Modding terms in the EULA (every published mod must follow them): https://stardeusgame.com/eula/#modding-agreement

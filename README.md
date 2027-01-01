@@ -67,7 +67,7 @@ the assistant trusts the game's own files.
 - [Mod examples](https://github.com/kodolinija/stardeus-mod-examples): small focused mods (patches, traits, story events, research, a C# hotkey with Harmony)
 - [Empty mod](https://github.com/kodolinija/stardeus-mod-empty) and [UI theme template](https://github.com/kodolinija/stardeus-ui-theme-template)
 - [Modding videos](https://www.youtube.com/playlist?list=PLvm1mLYInibc8n0Q5_caRql5nEUiBwvTC)
-- [Stardeus Discord](https://discord.com/invite/89amEwP), channel #stardeus-modding
+- [Stardeus Discord](https://discord.com/invite/hNBDxWsTgC), channel #stardeus-modding
 - [Mods on the Steam Workshop](https://steamcommunity.com/workshop/browse/?appid=1380910&requiredtags[]=Mod)
 
 ## Terms
