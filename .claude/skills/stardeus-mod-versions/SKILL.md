@@ -45,7 +45,8 @@ that no version reads. The list for a game version is `ModDirLoadOrder` in its s
 user installs that version once: in Steam, right click Stardeus > Properties > Game Versions & Betas,
 pick a branch that has it, wait for the download. Then `tools/stardeus setup`, and they can switch
 back. The newest snapshot of every version stays, with its DLLs. Remind them to copy their `Saves`
-folder before they play in another version: old saves may not load in a new one.
+folder before they play in another version. Saves of 0.15 don't load in 1.0, and saves of 1.0 don't
+load in 0.15, so test each version in a game of its own.
 
 Without the snapshot, still do the folder work if the user wants, but say plainly that nothing was
 checked against that version.
@@ -74,6 +75,20 @@ deleting their files needs their yes; if the mod is not in git, offer a copy of 
    and reflection need a look at both versions' source.
 
 If nothing differs, add no folders: say that the same files work on both.
+
+### What often breaks between 0.15 and 1.0
+
+- **Research**: 1.0 has about half the research nodes and five types of datoids instead of ten. In
+  prerequisites, costs and quests the game replaces an old id with the one that took its place, and
+  says so in the log. A patch whose `target` is a removed file still fails.
+- **Organs** belong to a species now: `Obj/Parts/Heart/HeartHuman`, not
+  `Obj/Parts/Heart/HeartMedium`. Old ids in a mod are not replaced.
+- **Gone**: the Memory Modules, the Memory Compression Upgrade and the Exit Booth, and the property keys
+  `WoundHealRateAddPctPerHour` and `BloodClotRateAddPctPerHour` of the AutoDoc. The Cloning Pod no
+  longer grows body parts.
+- **C#**: the old starmap, the hyperjump queue and the ship's old flight code are gone, with nothing in
+  their place to keep old mods working. Look in `Galaxy/` of the reference source.
+  `Situation.Colonists` counts people from 13 on, the younger ones are in `Situation.Children`.
 
 ## C#
 
