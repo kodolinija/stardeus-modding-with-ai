@@ -91,7 +91,8 @@ If nothing differs, add no folders: say that the same files work on both.
   `Situation.Colonists` counts people from 13 on, the younger ones are in `Situation.Children`.
 - **Trading in C#**: each piece that is sold or bought moves the price, so `TradeableItem.FinalPriceOfOne`
   is the price of the next piece, not of a whole deal divided by its size. Don't multiply it by an
-  amount. What a deal costs is in `Systems/Trade/DealPrices.cs` of the reference source.
+  amount. What a deal costs is in `Systems/Trade/DealPrices.cs` of the reference source. Shares work the
+  same way: ask `MarketPortfolio.CostOf` and `IncomeOf`.
 
 ## C#
 

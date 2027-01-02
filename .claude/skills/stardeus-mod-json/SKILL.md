@@ -217,6 +217,13 @@ stations. Its JSON is in `Config/Space/`. In the files and the code a place is s
   1.2 is dear. Ores follow the biome's `Deposits` instead. Your own raw and refined materials take part
   through their market group (`Ore`, `Food`, `Flora`, `Organic`, `Material`, `Electronics`, `Energy`,
   `Hyperfuel`). Everything else costs the same everywhere.
+- A faction can sell licenses for a year in the Diplomacy window. `Licenses` in its file gives each a base
+  price in Starcreds, such as `"Mining" : 500000`. The kinds are `Relays` (no tolls), `Mining` (its
+  deposits), `Truce` (no raids), `Customs` (no inspections), `Trade` (better prices), `HiredGuns` (its ships
+  help in a fight), `Recruits` and `ClassPoints`. A new kind needs C#. Without `Licenses` it sells none.
+- `MarketCap` of a market item (`Config/Economy/MarketItems`) is what all shares of a company are worth
+  together. Only a part of them is for sale, so a small company runs out of shares early. A company
+  without it gets a usual size, and goods get one that fits how much of them traders have.
 - A new biome needs the texts `spacebiome.<Id>`, `.desc` and `.feature` (the region's name, `{0} Drift`),
   and a `Color` if no sky in `Config/Visuals/SpaceSky` names it.
 - A hazard describes an effect that exists, its `Counter` and the text `space.hazard.<Id>.desc`. Naming a
